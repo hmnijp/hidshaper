@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "any-hid",
+  "label": "Any HID device (monitor source)",
+  "source": {
+    "transport": "hid",
+    "any": true
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "logitech-f510",
+  "label": "Logitech F510 Gamepad",
+  "source": {
+    "transport": "hid",
+    "vid": "046D",
+    "pid": "C21E",
+    "usagePage": "0001",
+    "usage": "0005",
+    "interface": 0
+  },
+  "target": {
+    "transport": "usbip",
+    "vid": "046D",
+    "pid": "C21E",
+    "bcdDevice": "0000",
+    "manufacturer": "Unknown",
+    "product": "Controller (Rumble Gamepad F510)",
+    "serial": "HIDSHAPER046DC21E",
+    "hidReportDescriptor": [
+      "05 01 09 05 a1 01 05 01 09 30 15 00 25 ff 35 00",
+      "45 ff 55 00 65 00 75 10 95 01 81 02 09 31 15 00",
+      "25 ff 35 00 45 ff 55 00 65 00 75 10 95 01 81 02",
+      "09 33 15 00 25 ff 35 00 45 ff 55 00 65 00 75 10",
+      "95 01 81 02 09 34 15 00 25 ff 35 00 45 ff 55 00",
+      "65 00 75 10 95 01 81 02 09 32 15 00 25 ff 35 00",
+      "45 ff 55 00 65 00 75 10 95 01 81 02 05 09 19 01",
+      "29 0a 15 00 25 01 35 00 45 00 55 00 65 00 75 01",
+      "95 0a 81 02 05 01 09 39 15 01 25 08 35 00 46 3b",
+      "10 55 00 65 0e 75 04 95 01 81 42 75 01 95 02 81",
+      "03 75 08 95 02 81 03 c0"
+    ]
+  },
+  "reports": [
+    {
+      "id": 0,
+      "kind": "variables",
+      "length": 14,
+      "variables": [
+        {
+          "name": "x",
+          "offset": 0,
+          "type": "uint16le"
+        },
+        {
+          "name": "y",
+          "offset": 2,
+          "type": "uint16le"
+        },
+        {
+          "name": "rx",
+          "offset": 4,
+          "type": "uint16le"
+        },
+        {
+          "name": "ry",
+          "offset": 6,
+          "type": "uint16le"
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "type": "uint16le"
+        },
+        {
+          "name": "hat",
+          "offset": 11,
+          "bitOffset": 2,
+          "bits": 4
+        }
+      ]
+    },
+    {
+      "id": 0,
+      "kind": "buttons",
+      "offset": 10,
+      "type": "uint16le",
+      "length": 14,
+      "buttons": {
+        "btn1": 0,
+        "btn2": 1,
+        "btn3": 2,
+        "btn4": 3,
+        "btn5": 4,
+        "btn6": 5,
+        "btn7": 6,
+        "btn8": 7,
+        "btn9": 8,
+        "btn10": 9
+      }
+    }
+  ]
+}

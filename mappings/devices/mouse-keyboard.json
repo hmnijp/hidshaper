@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "mouse-keyboard",
+  "label": "Composite USB mouse + keyboard (report ids 1 and 2)",
+  "target": {
+    "transport": "usbip",
+    "vid": "046D",
+    "pid": "C630",
+    "bcdDevice": "0100",
+    "manufacturer": "Logitech",
+    "product": "Mouse + Keyboard Example",
+    "serial": "HIDSHAPERMK",
+    "hidReportDescriptor": [
+      "05 01 09 02 a1 01 85 01 09 01 a1 00 05 09 19 01",
+      "29 05 15 00 25 01 95 05 75 01 81 02 95 01 75 03",
+      "81 03 05 01 09 30 09 31 09 38 15 81 25 7f 75 08",
+      "95 03 81 06 c0 c0 05 01 09 06 a1 01 85 02 05 07",
+      "19 e0 29 e7 15 00 25 01 75 01 95 08 81 02 95 01",
+      "75 08 81 01 95 05 75 01 05 08 19 01 29 05 91 02",
+      "95 01 75 03 91 01 95 06 75 08 15 00 25 65 05 07",
+      "19 00 29 65 81 00 c0"
+    ]
+  },
+  "reports": [
+    {
+      "id": 1, "kind": "buttons", "offset": 0, "type": "uint8", "length": 5,
+      "buttons": { "mouse_left": 0, "mouse_right": 1, "mouse_middle": 2, "mouse_back": 3, "mouse_forward": 4 }
+    },
+    {
+      "id": 1, "kind": "variables",
+      "variables": [
+        { "name": "x", "offset": 1, "type": "int8", "relative": true },
+        { "name": "y", "offset": 2, "type": "int8", "relative": true },
+        { "name": "wheel", "offset": 3, "type": "int8", "relative": true }
+      ]
+    },
+    {
+      "id": 2, "kind": "buttons", "offset": 0, "type": "uint8", "length": 9,
+      "buttons": { "ctrl": 0, "shift": 1, "alt": 2, "gui": 3, "rctrl": 4, "rshift": 5, "ralt": 6, "rgui": 7 }
+    },
+    { "id": 2, "kind": "keys", "offset": 2, "count": 6, "type": "uint8", "length": 9 }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spacepilot-identity",
+  "label": "SpacePilot (as is)",
+  "from": "spacepilot",
+  "to": "spacepilot",
+  "mode": "passthrough",
+  "modules": {
+    "settings": true,
+    "spacepilot-lcd": true
+  },
+  "features": {
+    "display": "display",
+    "brightness": "brightness"
+  },
+  "outputs": { "mask": { "from": "mask" } },
+  "settings": [
+    {
+      "id": "display-invert",
+      "label": "Invert display",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.invert.default"],
+      "override": true
+    },
+    {
+      "id": "display-backlight",
+      "label": "Backlight",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.backlight_off.default"],
+      "inverted": true,
+      "override": true
+    },
+    {
+      "id": "display-clock",
+      "label": "Clock overlay",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.clock.default"],
+      "override": true
+    },
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "section": "Display",
+      "type": "range",
+      "targets": ["from:features.set.brightness.fields.value.default"],
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "scale": 0.63,
+      "override": true
+    },
+    {
+      "id": "led-ring",
+      "label": "LED ring",
+      "section": "LED",
+      "type": "checkbox",
+      "binding": "output:mask",
+      "onValue": 15,
+      "override": true
+    }
+  ]
+}

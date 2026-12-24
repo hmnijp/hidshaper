@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "spacenavigator-notebooks",
+  "label": "3Dconnexion SpaceNavigator for Notebooks",
+  "source": {
+    "transport": "hid",
+    "vid": "046D",
+    "pid": "C628",
+    "usagePage": "0001",
+    "usage": "0008"
+  },
+  "reports": [
+    {
+      "id": 1,
+      "group": "translation",
+      "variables": [
+        { "name": "tx", "offset": 0, "type": "int16le" },
+        { "name": "ty", "offset": 2, "type": "int16le" },
+        { "name": "tz", "offset": 4, "type": "int16le" }
+      ]
+    },
+    {
+      "id": 2,
+      "group": "rotation",
+      "variables": [
+        { "name": "rx", "offset": 0, "type": "int16le" },
+        { "name": "ry", "offset": 2, "type": "int16le" },
+        { "name": "rz", "offset": 4, "type": "int16le" }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "buttons",
+      "offset": 0,
+      "type": "uint8",
+      "length": 3,
+      "buttons": { "left": 0, "right": 1 }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spacenavigator-to-spacemouse-pro-wireless",
+  "label": "SpaceNavigator -> SpaceMouse Pro Wireless",
+  "from": "spacenavigator",
+  "to": "spacemouse-pro-wireless",
+  "mode": "remap",
+  "variables": {
+    "tx": { "from": "@tx", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "ty": { "from": "@ty", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "tz": { "from": "@tz", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "rx": { "from": "@rx", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "ry": { "from": "@ry", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "rz": { "from": "@rz", "inputRange": [-350, 350], "outputRange": [-350, 350] }
+  },
+  "buttons": {
+    "left": "1", "right": "2"
+  },
+  "timing": {
+    "reportIntervalMs": 8
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spacepilot-to-spacepilot-pro",
+  "label": "SpacePilot -> SpacePilot Pro",
+  "from": "spacepilot",
+  "to": "spacepilot-pro",
+  "mode": "remap",
+  "modules": {
+    "settings": true,
+    "spacepilot-lcd": true
+  },
+  "features": {
+    "display": "display"
+  },
+  "outputs": { "mask": { "from": "mask" } },
+  "variables": {
+    "tx": { "from": "@tx", "inputRange": [-500, 500], "outputRange": [-500, 500] },
+    "ty": { "from": "@ty", "inputRange": [-500, 500], "outputRange": [-500, 500] },
+    "tz": { "from": "@tz", "inputRange": [-500, 500], "outputRange": [-500, 500] },
+    "rx": { "from": "@rx", "inputRange": [-500, 500], "outputRange": [-500, 500] },
+    "ry": { "from": "@ry", "inputRange": [-500, 500], "outputRange": [-500, 500] },
+    "rz": { "from": "@rz", "inputRange": [-500, 500], "outputRange": [-500, 500] }
+  },
+  "buttons": {
+    "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6",
+    "top": { "to": "top", "longPress": "bottom" },
+    "left": { "to": "roll_cw", "longPress": "roll_ccw" },
+    "right": { "to": "right", "longPress": "left" },
+    "front": { "to": "front", "longPress": "back" },
+    "esc": "esc", "alt": "alt", "shift": "shift", "ctrl": "ctrl",
+    "fit": "fit",
+    "panel": { "to": "iso1", "longPress": "iso2" },
+    "3dlock": "rotate", "config": "menu",
+    "dominant": "dominant", "plus": "plus", "minus": "minus"
+  },
+  "timing": {
+    "reportIntervalMs": 8,
+    "longPressMs": 500,
+    "shortPulseMs": 50
+  },
+  "settings": [
+    {
+      "id": "display-invert",
+      "label": "Invert display",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.invert.default"],
+      "override": true
+    },
+    {
+      "id": "display-backlight",
+      "label": "Backlight",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.backlight_off.default"],
+      "inverted": true,
+      "override": true
+    },
+    {
+      "id": "display-clock",
+      "label": "Clock overlay",
+      "section": "Display",
+      "type": "checkbox",
+      "targets": ["from:features.set.display.fields.clock.default"],
+      "override": true
+    },
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "section": "Display",
+      "type": "range",
+      "targets": ["from:features.set.brightness.fields.value.default"],
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "scale": 0.63,
+      "override": true
+    },
+    {
+      "id": "led-ring",
+      "label": "LED ring",
+      "section": "LED",
+      "type": "checkbox",
+      "binding": "output:mask",
+      "onValue": 15,
+      "override": true
+    },
+    {
+      "id": "long-press-ms",
+      "label": "Long press time",
+      "section": "Timing",
+      "type": "range",
+      "targets": ["timing.longPressMs"],
+      "min": 150,
+      "max": 1500,
+      "step": 50,
+      "unit": "ms"
+    },
+    {
+      "id": "report-interval-ms",
+      "label": "Report interval",
+      "section": "Timing",
+      "type": "number",
+      "targets": ["timing.reportIntervalMs"],
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "unit": "ms"
+    }
+  ]
+}

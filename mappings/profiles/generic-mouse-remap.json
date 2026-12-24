@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "generic-mouse-remap",
+  "label": "Any HID mouse -> example mouse (remap Left->Right, Middle->Back)",
+  "from": "generic-mouse",
+  "to": "generic-mouse",
+  "mode": "remap",
+  "buttons": {
+    "left": "right",
+    "middle": "back"
+  }
+}

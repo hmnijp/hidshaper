@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "logitech-f510-gamepad",
+  "label": "Logitech F510 gamepad -> mouse + keyboard (sticks to pointer, buttons to mouse/keys)",
+  "from": "logitech-f510",
+  "to": "mouse-keyboard",
+  "mode": "remap",
+  "pins": {
+    "stick_x": {
+      "from": "@x",
+      "inputRange": [0, 65535],
+      "outputRange": [-1, 1],
+      "type": "float"
+    },
+    "stick_y": {
+      "from": "@y",
+      "inputRange": [0, 65535],
+      "outputRange": [-1, 1],
+      "type": "float"
+    },
+    "look_y": {
+      "from": "@ry",
+      "inputRange": [0, 65535],
+      "outputRange": [-1, 1],
+      "type": "float"
+    }
+  },
+  "variables": {
+    "x": {
+      "from": "@stick_x",
+      "inputRange": [-1, 1],
+      "outputRange": [-900, 900],
+      "mode": "velocity",
+      "deadzone": 0.08,
+      "exponent": 1.4,
+      "rampMs": 100
+    },
+    "y": {
+      "from": "@stick_y",
+      "inputRange": [-1, 1],
+      "outputRange": [-900, 900],
+      "mode": "velocity",
+      "deadzone": 0.08,
+      "exponent": 1.4,
+      "rampMs": 100
+    },
+    "wheel": {
+      "from": "@look_y",
+      "inputRange": [-1, 1],
+      "outputRange": [-240, 240],
+      "mode": "velocity",
+      "deadzone": 0.1,
+      "rampMs": 80
+    }
+  },
+  "buttons": {
+    "btn1": "mouse_left",
+    "btn2": "mouse_right",
+    "btn3": "mouse_middle",
+    "btn4": "space",
+    "btn5": "ctrl",
+    "btn6": "shift",
+    "btn7": "alt",
+    "btn8": "esc",
+    "btn9": "tab",
+    "btn10": "backspace"
+  },
+  "timing": {
+    "reportIntervalMs": 8
+  },
+  "settings": [
+    {
+      "id": "pointer-speed",
+      "label": "Pointer speed",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.x.outputRange", "variables.y.outputRange"],
+      "symmetric": true,
+      "min": 100,
+      "max": 20000,
+      "step": 100,
+      "unit": "px/s"
+    },
+    {
+      "id": "pointer-deadzone",
+      "label": "Dead zone",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.x.deadzone", "variables.y.deadzone"],
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    {
+      "id": "wheel-speed",
+      "label": "Wheel speed",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.wheel.outputRange"],
+      "symmetric": true,
+      "min": 30,
+      "max": 1200,
+      "step": 30,
+      "unit": "/s"
+    }
+  ]
+}

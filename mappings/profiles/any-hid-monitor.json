@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "any-hid-monitor",
+  "label": "Monitor any HID device (trace.log + dump.jsonl)",
+  "from": "any-hid",
+  "mode": "monitor"
+}

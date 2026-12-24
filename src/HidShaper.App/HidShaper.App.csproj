@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>hidshaper</AssemblyName>
+    <RootNamespace>HidShaper.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HidShaper.Core\HidShaper.Core.csproj" />
+    <ProjectReference Include="..\HidShaper.Modules.Abstractions\HidShaper.Modules.Abstractions.csproj" />
+    <ProjectReference Include="..\HidShaper.Module.SpacePilotLcd\HidShaper.Module.SpacePilotLcd.csproj" />
+    <Content Include="..\..\mappings\**\*.json" Link="mappings\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\..\mappings\**\*.json" LogicalName="HidShaper.Mappings.%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\icon.ico" Link="Assets\icon.ico" />
+  </ItemGroup>
+
+</Project>

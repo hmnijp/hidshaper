@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "spaceexplorer",
+  "label": "3Dconnexion SpaceExplorer",
+  "source": {
+    "transport": "hid",
+    "vid": "046D",
+    "pid": "C627",
+    "usagePage": "0001",
+    "usage": "0008"
+  },
+  "reports": [
+    {
+      "id": 1,
+      "group": "translation",
+      "variables": [
+        { "name": "tx", "offset": 0, "type": "int16le" },
+        { "name": "ty", "offset": 2, "type": "int16le" },
+        { "name": "tz", "offset": 4, "type": "int16le" }
+      ]
+    },
+    {
+      "id": 2,
+      "group": "rotation",
+      "variables": [
+        { "name": "rx", "offset": 0, "type": "int16le" },
+        { "name": "ry", "offset": 2, "type": "int16le" },
+        { "name": "rz", "offset": 4, "type": "int16le" }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "buttons",
+      "offset": 0,
+      "type": "uint16le",
+      "length": 3,
+      "buttons": {
+        "1": 0, "2": 1, "top": 2, "left": 3, "right": 4, "front": 5,
+        "esc": 6, "alt": 7, "shift": 8, "ctrl": 9, "fit": 10,
+        "panel": 11, "plus": 12, "minus": 13, "2d": 14
+      }
+    }
+  ]
+}

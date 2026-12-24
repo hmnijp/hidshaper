@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hmnijp/hidshaper/blob/main/mappings/device.schema.json",
+  "title": "HidShaper device JSON",
+  "description": "Schema for mappings/devices/<id>.json. Human-readable reference and field notes: https://github.com/hmnijp/hidshaper/blob/main/docs/settings.md#device-json . Semantic checks (names, references, cross-field limits) are enforced by `hidshaper profiles validate`.",
+  "$comment": "Documentation: https://github.com/hmnijp/hidshaper/blob/main/docs/settings.md#device-json . Files matching *.schema.json are ignored by the loader.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "appVersion", "id"],
+  "anyOf": [
+    { "required": ["source"] },
+    { "required": ["target"] }
+  ],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional editor schema reference; ignored by HidShaper." },
+    "schemaVersion": { "const": 1 },
+    "appVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+){0,2}$",
+      "description": "Minimum HidShaper version required by this file. See docs/settings.md#device-json"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Device id; must equal the file name stem."
+    },
+    "label": { "type": "string" },
+    "source": { "$ref": "#/$defs/SourceBlock" },
+    "target": { "$ref": "#/$defs/TargetBlock" },
+    "reports": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Report" }
+    },
+    "keys": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 255 },
+      "description": "Custom keyboard usage names for a keys report."
+    },
+    "keyCodes": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 65535 }
+    },
+    "keyIds": { "$ref": "#/$defs/KeyIds" },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "set": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/FeatureReport" }
+        }
+      }
+    },
+    "lcd": { "$ref": "#/$defs/LcdBlock" }
+  },
+  "$defs": {
+    "Hex16": { "type": "string", "pattern": "^(0x)?[0-9A-Fa-f]{1,4}$" },
+    "Name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
+    "SourceBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How to find and read the source device. See docs/settings.md#device-json .",
+      "properties": {
+        "transport": { "enum": ["hid", "rawinput", "hidhide", "interception", "usbip"], "default": "hid" },
+        "vid": { "$ref": "#/$defs/Hex16" },
+        "pid": { "$ref": "#/$defs/Hex16" },
+        "usagePage": { "$ref": "#/$defs/Hex16" },
+        "usage": { "$ref": "#/$defs/Hex16" },
+        "interface": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "any": { "type": "boolean" },
+        "suppressOriginal": { "type": "boolean" },
+        "host": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,253}$" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "busId": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              { "not": { "required": ["transport"] } },
+              { "required": ["transport"], "properties": { "transport": { "enum": ["hid", "hidhide"] } } }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              { "required": ["vid"] },
+              { "required": ["pid"] },
+              { "required": ["usagePage"] },
+              { "required": ["usage"] },
+              { "required": ["interface"] },
+              { "required": ["any"], "properties": { "any": { "const": true } } }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["transport"], "properties": { "transport": { "enum": ["rawinput", "interception"] } } },
+          "then": { "required": ["usagePage", "usage"], "properties": { "any": { "const": false } } }
+        },
+        {
+          "if": { "required": ["transport"], "properties": { "transport": { "const": "usbip" } } },
+          "then": {
+            "required": ["host", "busId"],
+            "properties": { "any": { "const": false } },
+            "anyOf": [
+              { "required": ["vid"] },
+              { "required": ["pid"] },
+              { "required": ["usagePage"] },
+              { "required": ["usage"] },
+              { "required": ["interface"] }
+            ]
+          },
+          "else": {
+            "not": { "anyOf": [{ "required": ["host"] }, { "required": ["port"] }, { "required": ["busId"] }] }
+          }
+        },
+        {
+          "if": { "properties": { "transport": { "not": { "const": "interception" } } } },
+          "then": { "not": { "required": ["suppressOriginal"] } }
+        }
+      ]
+    },
+    "HexBytes": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      ]
+    },
+    "TargetBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transport", "vid", "pid", "manufacturer", "product", "hidReportDescriptor"],
+      "description": "USB/IP target identity and descriptor. See docs/settings.md#device-json .",
+      "properties": {
+        "transport": { "const": "usbip" },
+        "vid": { "$ref": "#/$defs/Hex16" },
+        "pid": { "$ref": "#/$defs/Hex16" },
+        "bcdDevice": { "$ref": "#/$defs/Hex16" },
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "product": { "type": "string", "minLength": 1 },
+        "serial": { "type": "string" },
+        "hidReportDescriptor": { "$ref": "#/$defs/HexBytes" }
+      }
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "kind": { "enum": ["variables", "buttons", "keys", "output"], "default": "variables" },
+        "group": { "enum": ["translation", "rotation"] },
+        "length": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "offset": { "type": "integer", "minimum": 0 },
+        "type": { "type": "string" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 32, "default": 6 },
+        "variables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Variable" } },
+        "buttons": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "bits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FeatureField" }
+        },
+        "keepAlive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offset", "bit"],
+          "properties": {
+            "offset": { "type": "integer", "minimum": 0 },
+            "bit": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "periodMs": { "type": "integer", "minimum": 1, "default": 1500 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              { "not": { "required": ["kind"] } },
+              { "required": ["kind"], "properties": { "kind": { "enum": ["variables", "output"] } } }
+            ]
+          },
+          "then": { "required": ["variables"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "buttons" } }, "required": ["kind"] },
+          "then": { "required": ["offset", "type", "buttons"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "keys" } }, "required": ["kind"] },
+          "then": { "required": ["offset", "type"] }
+        }
+      ]
+    },
+    "Variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "offset"],
+      "anyOf": [
+        { "required": ["type"], "not": { "anyOf": [{ "required": ["bitOffset"] }, { "required": ["bits"] }, { "required": ["signed"] }] } },
+        { "required": ["bits"], "not": { "required": ["type"] } }
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/Name" },
+        "offset": { "type": "integer", "minimum": 0 },
+        "type": {
+          "enum": [
+            "uint8", "int8", "uint16le", "uint16be", "int16le", "int16be",
+            "uint24le", "uint32le", "uint32be", "int32le", "int32be",
+            "uint64le", "uint64be"
+          ]
+        },
+        "bitOffset": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "bits": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "signed": { "type": "boolean" },
+        "relative": { "type": "boolean" }
+      }
+    },
+    "KeyIds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["short", "long"],
+      "properties": {
+        "short": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "long": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "count": { "type": "integer", "minimum": 1, "maximum": 31, "default": 6 },
+        "codeOffset": { "type": "integer", "minimum": 0, "maximum": 65535, "default": 1 }
+      }
+    },
+    "FeatureReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fields"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "length": { "type": "integer", "minimum": 2, "maximum": 64 },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/FeatureField" } }
+      }
+    },
+    "FeatureField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "offset"],
+      "anyOf": [
+        { "required": ["bit"], "not": { "required": ["type"] } },
+        { "required": ["type"], "not": { "required": ["bit"] } }
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/Name" },
+        "offset": { "type": "integer", "minimum": 0 },
+        "bit": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "type": { "enum": ["uint8", "uint16le", "uint16be", "uint24le", "uint32le", "uint32be", "uint64le", "uint64be"] },
+        "mask": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "range": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+        },
+        "default": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "LcdBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "kind": { "enum": ["bitmap"], "default": "bitmap" },
+        "width": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "pixelFormat": { "enum": ["mono1", "gray8", "rgb565", "rgb888"], "default": "mono1" },
+        "layout": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "pageHeight": { "type": "integer", "minimum": 1, "maximum": 64 },
+            "bitOrder": { "enum": ["lsb-top", "msb-top"] }
+          }
+        },
+        "timing": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "keepAlivePeriodMs": { "type": "integer", "minimum": 0, "maximum": 600000, "default": 5000 }
+          }
+        }
+      }
+    }
+  }
+}

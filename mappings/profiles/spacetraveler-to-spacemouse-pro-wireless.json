@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spacetraveler-to-spacemouse-pro-wireless",
+  "label": "SpaceTraveler -> SpaceMouse Pro Wireless",
+  "from": "spacetraveler",
+  "to": "spacemouse-pro-wireless",
+  "mode": "remap",
+  "variables": {
+    "tx": { "from": "@tx", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "ty": { "from": "@ty", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "tz": { "from": "@tz", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "rx": { "from": "@rx", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "ry": { "from": "@ry", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "rz": { "from": "@rz", "inputRange": [-350, 350], "outputRange": [-350, 350] }
+  },
+  "buttons": {
+    "1": "1", "2": "2", "3": "3", "4": "4",
+    "5": "fit", "6": "top", "7": "right", "8": "front"
+  },
+  "timing": {
+    "reportIntervalMs": 8
+  }
+}

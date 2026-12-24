@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "id": "generic-gamepad",
+  "label": "Generic HID gamepad (usage 0001/0005)",
+  "source": {
+    "transport": "hid",
+    "usagePage": "0001",
+    "usage": "0005"
+  }
+}

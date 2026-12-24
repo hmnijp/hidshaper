@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spaceball-5000-c622-to-spacemouse-pro-wireless",
+  "label": "SpaceBall 5000 USB (C622) -> SpaceMouse Pro Wireless",
+  "from": "spaceball-5000-c622",
+  "to": "spacemouse-pro-wireless",
+  "mode": "remap",
+  "variables": {
+    "tx": { "from": "@tx", "inputRange": [-500, 500], "outputRange": [-350, 350] },
+    "ty": { "from": "@ty", "inputRange": [-500, 500], "outputRange": [-350, 350] },
+    "tz": { "from": "@tz", "inputRange": [-500, 500], "outputRange": [-350, 350] },
+    "rx": { "from": "@rx", "inputRange": [-500, 500], "outputRange": [-350, 350] },
+    "ry": { "from": "@ry", "inputRange": [-500, 500], "outputRange": [-350, 350] },
+    "rz": { "from": "@rz", "inputRange": [-500, 500], "outputRange": [-350, 350] }
+  },
+  "buttons": {
+    "1": "1", "2": "2", "3": "3", "4": "4",
+    "5": "fit", "6": "top", "7": "right", "8": "front",
+    "9": "roll_cw", "a": "esc", "b": "alt", "c": "menu"
+  },
+  "timing": {
+    "reportIntervalMs": 8
+  }
+}

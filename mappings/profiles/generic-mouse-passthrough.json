@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "generic-mouse-passthrough",
+  "label": "Any HID mouse -> example mouse (raw passthrough)",
+  "from": "generic-mouse",
+  "to": "generic-mouse",
+  "mode": "passthrough"
+}

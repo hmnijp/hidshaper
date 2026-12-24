@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "mouse-keyboard-to-spacemouse-pro-wireless",
+  "label": "Mouse + keyboard -> SpaceMouse Pro (buttons, mouse XY -> tx/ty)",
+  "from": {
+    "mouse": "generic-mouse",
+    "keyboard": "generic-keyboard"
+  },
+  "to": "spacemouse-pro-wireless",
+  "mode": "remap",
+  "buttons": {
+    "mouse:left": "fit",
+    "mouse:right": "menu",
+    "mouse:middle": "top",
+    "keyboard:ctrl": "ctrl",
+    "keyboard:shift": "shift",
+    "keyboard:alt": "alt",
+    "keyboard:key:space": "rotate",
+    "keyboard:key:esc": "esc",
+    "keyboard:key:enter": "roll_cw",
+    "keyboard:key:1": "1",
+    "keyboard:key:2": "2",
+    "keyboard:key:3": "3",
+    "keyboard:key:4": "4"
+  },
+  "variables": {
+    "tx": { "from": "mouse:x", "inputRange": [-350, 350], "outputRange": [-350, 350] },
+    "ty": { "from": "mouse:y", "inputRange": [-350, 350], "outputRange": [-350, 350] }
+  },
+  "timing": {
+    "relativeDecayMs": 140
+  }
+}

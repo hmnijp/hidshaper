@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>HidShaper.Core</AssemblyName>
+    <RootNamespace>HidShaper.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

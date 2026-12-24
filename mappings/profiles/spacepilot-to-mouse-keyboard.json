@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "bind": "127.0.0.1",
+  "port": 3241,
+  "id": "spacepilot-to-mouse-keyboard",
+  "label": "SpacePilot -> Mouse + Keyboard (6DoF to mouse movement, buttons to keys)",
+  "from": "spacepilot",
+  "to": "mouse-keyboard",
+  "mode": "remap",
+  "modules": {
+    "settings": true,
+    "spacepilot-lcd": true
+  },
+  "buttons": {
+    "1": "mouse_left",
+    "2": "mouse_right",
+    "3": "mouse_middle",
+    "4": "mouse_back",
+    "5": "mouse_forward",
+    "6": "space",
+    "top": "home",
+    "front": "end",
+    "left": "left",
+    "right": "right",
+    "esc": "esc",
+    "alt": "alt",
+    "shift": "shift",
+    "ctrl": "ctrl",
+    "panel": "application",
+    "plus": "equal",
+    "minus": "minus",
+    "dominant": "tab",
+    "3dlock": "caps",
+    "fit": "f",
+    "config": "gui"
+  },
+  "variables": {
+    "x": {
+      "from": "@tx",
+      "inputRange": [-500, 500],
+      "outputRange": [-900, 900],
+      "mode": "velocity",
+      "deadzone": 0.08,
+      "exponent": 1.6,
+      "rampMs": 120
+    },
+    "y": {
+      "from": "@ty",
+      "inputRange": [-500, 500],
+      "outputRange": [-900, 900],
+      "mode": "velocity",
+      "deadzone": 0.08,
+      "exponent": 1.6,
+      "rampMs": 120,
+      "invert": false
+    },
+    "wheel": {
+      "from": "@rz",
+      "inputRange": [-500, 500],
+      "outputRange": [-240, 240],
+      "mode": "velocity",
+      "deadzone": 0.1,
+      "exponent": 1.5,
+      "rampMs": 100
+    }
+  },
+  "timing": {
+    "reportIntervalMs": 8
+  },
+  "settings": [
+    {
+      "id": "pointer-speed",
+      "label": "Pointer speed",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.x.outputRange", "variables.y.outputRange"],
+      "symmetric": true,
+      "min": 100,
+      "max": 100000,
+      "step": 100,
+      "unit": "px/s"
+    },
+    {
+      "id": "pointer-invert-y",
+      "label": "Invert vertical",
+      "section": "Pointer",
+      "type": "checkbox",
+      "targets": ["variables.y.invert"]
+    },
+    {
+      "id": "pointer-deadzone",
+      "label": "Dead zone",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.x.deadzone", "variables.y.deadzone"],
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    {
+      "id": "pointer-exponent",
+      "label": "Response curve",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.x.exponent", "variables.y.exponent"],
+      "min": 0.5,
+      "max": 10,
+      "step": 0.1
+    },
+    {
+      "id": "wheel-speed",
+      "label": "Wheel speed",
+      "section": "Pointer",
+      "type": "range",
+      "targets": ["variables.wheel.outputRange"],
+      "symmetric": true,
+      "min": 30,
+      "max": 1200,
+      "step": 30,
+      "unit": "/s"
+    },
+    {
+      "id": "report-interval-ms",
+      "label": "Report interval",
+      "section": "Timing",
+      "type": "number",
+      "targets": ["timing.reportIntervalMs"],
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "unit": "ms"
+    }
+  ]
+}

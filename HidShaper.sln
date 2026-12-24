@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{131E9248-B076-4F01-AE74-6632A37F8EA3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HidShaper.Core", "src\HidShaper.Core\HidShaper.Core.csproj", "{C1380F5E-220D-41BA-806C-2A01599C92B6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{2A48DB10-1ACF-416F-9D41-D9B6B0583F78}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HidShaper.Core.Tests", "tests\HidShaper.Core.Tests\HidShaper.Core.Tests.csproj", "{C1010657-A71B-410A-A56B-6081C2E3D701}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HidShaper.App", "src\HidShaper.App\HidShaper.App.csproj", "{89DECECA-E4A1-42D4-A747-758992EF8ADA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HidShaper.Modules.Abstractions", "src\HidShaper.Modules.Abstractions\HidShaper.Modules.Abstractions.csproj", "{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HidShaper.Module.SpacePilotLcd", "src\HidShaper.Module.SpacePilotLcd\HidShaper.Module.SpacePilotLcd.csproj", "{8370F37A-C7F6-4453-81B4-732F02403680}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C1380F5E-220D-41BA-806C-2A01599C92B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1380F5E-220D-41BA-806C-2A01599C92B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1380F5E-220D-41BA-806C-2A01599C92B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1380F5E-220D-41BA-806C-2A01599C92B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1010657-A71B-410A-A56B-6081C2E3D701}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1010657-A71B-410A-A56B-6081C2E3D701}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1010657-A71B-410A-A56B-6081C2E3D701}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1010657-A71B-410A-A56B-6081C2E3D701}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89DECECA-E4A1-42D4-A747-758992EF8ADA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89DECECA-E4A1-42D4-A747-758992EF8ADA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89DECECA-E4A1-42D4-A747-758992EF8ADA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89DECECA-E4A1-42D4-A747-758992EF8ADA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8370F37A-C7F6-4453-81B4-732F02403680}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8370F37A-C7F6-4453-81B4-732F02403680}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8370F37A-C7F6-4453-81B4-732F02403680}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8370F37A-C7F6-4453-81B4-732F02403680}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C1380F5E-220D-41BA-806C-2A01599C92B6} = {131E9248-B076-4F01-AE74-6632A37F8EA3}
+		{C1010657-A71B-410A-A56B-6081C2E3D701} = {2A48DB10-1ACF-416F-9D41-D9B6B0583F78}
+		{89DECECA-E4A1-42D4-A747-758992EF8ADA} = {131E9248-B076-4F01-AE74-6632A37F8EA3}
+		{D6085F46-32FC-4DA5-8375-CD11DF2FF1F6} = {131E9248-B076-4F01-AE74-6632A37F8EA3}
+		{8370F37A-C7F6-4453-81B4-732F02403680} = {131E9248-B076-4F01-AE74-6632A37F8EA3}
+	EndGlobalSection
+EndGlobal

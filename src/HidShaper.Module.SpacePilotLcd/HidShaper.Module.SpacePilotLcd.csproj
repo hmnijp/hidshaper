@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>HidShaper.Module.SpacePilotLcd</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HidShaper.Core\HidShaper.Core.csproj" />
+    <ProjectReference Include="..\HidShaper.Modules.Abstractions\HidShaper.Modules.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>
