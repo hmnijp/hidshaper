@@ -43,7 +43,8 @@ public class VersionTests
     [InlineData("1.0.0.5", true)]
     [InlineData("1.0.1", true)]
     [InlineData("1.0.1.0", true)]
-    [InlineData("1.0.1.5", false)]
+    [InlineData("1.0.2", true)]
+    [InlineData("1.0.2.5", false)]
     [InlineData("99.0.0", false)]
     public void Compatibility_Requires_Profile_Version_Not_Newer_Than_App(string text, bool valid)
     {

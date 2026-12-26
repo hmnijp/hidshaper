@@ -15,7 +15,7 @@ dotnet build HidShaper.sln
 dotnet test HidShaper.sln
 ```
 
-Build output is `src\HidShaper.App\bin\Debug\net8.0-windows\hidshaper.exe` (the `mappings\` folder is copied next to the executable by the project). Warnings are treated as errors (`TreatWarningsAsErrors` in `Directory.Build.props`), `<Version>` is `1.0.1`.
+Build output is `src\HidShaper.App\bin\Debug\net8.0-windows\hidshaper.exe` (the `mappings\` folder is copied next to the executable by the project). Warnings are treated as errors (`TreatWarningsAsErrors` in `Directory.Build.props`), `<Version>` is `1.0.2`.
 
 ## Running
 
