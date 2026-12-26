@@ -416,6 +416,151 @@ internal sealed class RemapEngine
         ResetCycleState();
     }
 
+    /// <summary>
+    /// Earliest time at which <see cref="Tick"/> still has work to do (button timers,
+    /// stateful axes, throttled emission), or infinity when waiting for the next source
+    /// report is enough. Used by the session loop to sleep instead of polling every millisecond.
+    /// </summary>
+    public double NextDueMs(double nowMs)
+    {
+        if (!Attached)
+            return double.PositiveInfinity;
+
+        var due = double.PositiveInfinity;
+        if (_hasNewInput || double.IsNegativeInfinity(_lastEmitMs))
+            due = nowMs;
+        else if (_dirty)
+            due = _lastEmitMs + _emitIntervalMs;
+
+        foreach (var entry in _buttonRules)
+        {
+            var rule = entry.Rule;
+            var runtime = entry.Runtime;
+            switch (rule.Mode)
+            {
+                case ButtonRuleMode.Level when rule.HasLongPress && runtime.Prev && !runtime.LongActive:
+                    due = Math.Min(due, runtime.PressStart + (rule.LongPressMs ?? _profile.Timing.LongPressMs));
+                    break;
+
+                case ButtonRuleMode.Pulse when runtime.Active:
+                    due = Math.Min(due, runtime.PulseEnd);
+                    break;
+
+                case ButtonRuleMode.Repeat when runtime.Prev:
+                    due = Math.Min(due, runtime.NextStart);
+                    if (runtime.Active)
+                        due = Math.Min(due, runtime.PulseEnd);
+                    break;
+            }
+        }
+
+        foreach (var axis in _allTargetAxes)
+        {
+            var rule = axis.Rule;
+            var runtime = axis.Runtime;
+            if (rule.Mode == AxisMode.Jog)
+            {
+                if (!axis.TargetRelative && runtime.JogDir != 0)
+                    due = Math.Min(due, runtime.JogNextMs);
+                continue;
+            }
+
+            if (axis.TargetRelative)
+            {
+                if (rule.Mode != AxisMode.Velocity)
+                    continue;
+                if (CurrentVelocity(axis, nowMs) != 0)
+                {
+                    due = Math.Min(due, nowMs + _emitIntervalMs);
+                    if (rule.ReleaseTimeoutMs > 0)
+                        due = Math.Min(due, EarliestRelease(axis, rule.ReleaseTimeoutMs));
+                }
+                else if (_velocityWasActive)
+                {
+                    due = Math.Min(due, nowMs);
+                }
+
+                continue;
+            }
+
+            if (rule.Mode is AxisMode.Spring or AxisMode.Follow)
+            {
+                due = Math.Min(due, StatefulAxisDue(axis, nowMs));
+                continue;
+            }
+
+            if (rule.Mode is AxisMode.Absolute or AxisMode.Delta or AxisMode.Accumulate &&
+                axis.AllSourcesRelative && runtime.AbsAccum != 0)
+            {
+                var tau = rule.DecayMs > 0 ? rule.DecayMs : _decayMs;
+                if (tau > 0)
+                    due = Math.Min(due, nowMs + _emitIntervalMs);
+            }
+        }
+
+        return due;
+    }
+
+    private double CurrentVelocity(TargetAxis axis, double nowMs)
+    {
+        if (IsReleased(axis, nowMs))
+            return 0;
+        var raw = CombinedRaw(axis, useDelta: false);
+        return TransformValue(axis.Rule, raw, axis.Source.DefaultRangeMax);
+    }
+
+    private double StatefulAxisDue(TargetAxis axis, double nowMs)
+    {
+        var rule = axis.Rule;
+        var current = axis.Runtime.ModeValue;
+        var stale = rule.Mode == AxisMode.Spring && IsReleased(axis, nowMs);
+        var desired = stale ? 0 : AxisDirectValue(axis);
+        var limit = AxisLimit(rule, axis.Field);
+        var currentRounded = (int)Math.Round(Math.Clamp(current, -limit, limit), MidpointRounding.AwayFromZero);
+        var desiredRounded = (int)Math.Round(Math.Clamp(desired, -limit, limit), MidpointRounding.AwayFromZero);
+        var due = double.PositiveInfinity;
+        if (currentRounded != desiredRounded)
+            due = nowMs + _emitIntervalMs;
+        if (rule.Mode == AxisMode.Spring && rule.ReleaseTimeoutMs > 0 && !stale)
+        {
+            var release = EarliestRelease(axis, rule.ReleaseTimeoutMs);
+            if (release < due)
+                due = release;
+        }
+
+        return due;
+    }
+
+    private bool IsReleased(TargetAxis axis, double nowMs)
+    {
+        var timeout = axis.Rule.ReleaseTimeoutMs;
+        if (timeout <= 0)
+            return false;
+        var sources = axis.Sources;
+        for (var i = 0; i < sources.Count; i++)
+        {
+            if (!_states.TryGetValue(sources[i].QualifiedName, out var state) ||
+                !state.HasValue ||
+                nowMs - state.LastMs > timeout)
+                return true;
+        }
+
+        return false;
+    }
+
+    private double EarliestRelease(TargetAxis axis, int timeoutMs)
+    {
+        var due = double.PositiveInfinity;
+        var sources = axis.Sources;
+        for (var i = 0; i < sources.Count; i++)
+        {
+            if (_states.TryGetValue(sources[i].QualifiedName, out var state) && state.HasValue)
+                due = Math.Min(due, state.LastMs + timeoutMs);
+        }
+
+        return due;
+    }
+
     private void EmitChangedWire(int reportId, byte[] wire, BridgeOutput output)
     {
         if (_lastWire.TryGetValue(reportId, out var last) && wire.AsSpan().SequenceEqual(last))

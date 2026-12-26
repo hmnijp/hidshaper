@@ -19,6 +19,7 @@ public sealed class Bridge : IFeatureReports, IOutputReports
     private readonly Dictionary<int, byte[]> _targetOutputState = new();
     private readonly object _outputGate = new();
     private readonly Dictionary<string, int> _manualOutputValues = new(StringComparer.Ordinal);
+    private ReportDefinition? _keepAliveReport;
     private bool _outputPending;
     private double _lastKeepAliveMs = double.NaN;
     private bool _keepAliveFlip;
@@ -73,6 +74,8 @@ public sealed class Bridge : IFeatureReports, IOutputReports
                 continue;
             _featureRoutes[targetDef.Id] = (targetDef, sourceDef, sourceName);
         }
+
+        RefreshKeepAliveReport();
     }
 
     public ResolvedProfile Profile => _profile;
@@ -81,6 +84,12 @@ public sealed class Bridge : IFeatureReports, IOutputReports
 
     /// <summary>Diagnostic messages for host feature reports (every id, including unknown ones).</summary>
     public event Action<string>? Log;
+
+    /// <summary>
+    /// Raised when a host request or a manual override left work for the next
+    /// <see cref="Tick"/> (feature/output reports), so the pump can wake up instead of polling.
+    /// </summary>
+    public event Action? Wake;
 
     public bool Attached { get; private set; }
 
@@ -142,6 +151,39 @@ public sealed class Bridge : IFeatureReports, IOutputReports
         _remap?.Tick(nowMs, output);
     }
 
+    /// <summary>
+    /// Earliest time at which <see cref="Tick"/> has work to do with no new source reports,
+    /// or <see cref="double.PositiveInfinity"/> when the bridge can sleep until the next report.
+    /// </summary>
+    public double NextDueMs(double nowMs)
+    {
+        if (!Attached)
+            return double.PositiveInfinity;
+
+        var due = _remap?.NextDueMs(nowMs) ?? double.PositiveInfinity;
+        bool outputPending;
+        double keepAliveDue = double.PositiveInfinity;
+        lock (_outputGate)
+        {
+            outputPending = _outputPending;
+            if (_keepAliveReport is not null && _manualOutputValues.Count > 0 && !double.IsNaN(_lastKeepAliveMs))
+                keepAliveDue = _lastKeepAliveMs + _keepAliveReport.KeepAlive!.PeriodMs;
+        }
+
+        if (outputPending)
+            due = nowMs;
+        else if (keepAliveDue < due)
+            due = keepAliveDue;
+
+        bool featurePending;
+        lock (_featureGate)
+            featurePending = _featureDirty.Count > 0;
+        if (featurePending)
+            due = nowMs;
+
+        return due <= nowMs ? nowMs : due;
+    }
+
     /// <summary>Answers GET_REPORT for the target device (payload without report id).</summary>
     public byte[]? GetReport(int reportId)
     {
@@ -198,12 +240,19 @@ public sealed class Bridge : IFeatureReports, IOutputReports
         var length = OutputPayloadLength(report);
         var copy = new byte[length];
         payload[..Math.Min(payload.Length, length)].CopyTo(copy);
+        var wake = false;
         lock (_outputGate)
         {
             _targetOutputState[reportId] = copy;
             if (_profile.Outputs.Count > 0)
+            {
                 _outputPending = true;
+                wake = true;
+            }
         }
+
+        if (wake)
+            Wake?.Invoke();
     }
 
     /// <summary>Sets or clears a manual value for a source output variable (settings override).</summary>
@@ -217,7 +266,10 @@ public sealed class Bridge : IFeatureReports, IOutputReports
                 _manualOutputValues.Remove(sourceVariable);
             _outputPending = true;
             _lastKeepAliveMs = double.NaN;
+            RefreshKeepAliveReport();
         }
+
+        Wake?.Invoke();
     }
 
     /// <inheritdoc />
@@ -234,12 +286,19 @@ public sealed class Bridge : IFeatureReports, IOutputReports
         var payloadLength = Math.Max(0, ProfileValidator.FeatureReportLength(target) - 1);
         var copy = new byte[payloadLength];
         payload[..Math.Min(payload.Length, payloadLength)].CopyTo(copy);
+        var dirty = false;
         lock (_featureGate)
         {
             _featureState[reportId] = copy;
             if (_featureRoutes.ContainsKey(reportId))
+            {
                 _featureDirty.Add(reportId);
+                dirty = true;
+            }
         }
+
+        if (dirty)
+            Wake?.Invoke();
     }
 
     /// <summary>Locks one source feature field to a manual value (ignores bridged values for it).</summary>
@@ -285,6 +344,25 @@ public sealed class Bridge : IFeatureReports, IOutputReports
             foreach (var (variable, value) in previous._manualOutputValues)
                 _manualOutputValues[variable] = value;
             _outputPending = previous._outputPending;
+        }
+
+        RefreshKeepAliveReport();
+    }
+
+    /// <summary>
+    /// Cache of the source output report that carries the manual keep-alive bit.
+    /// Recomputed only when manual output overrides change, not on every tick.
+    /// </summary>
+    private void RefreshKeepAliveReport()
+    {
+        _keepAliveReport = null;
+        foreach (var report in _sourceOutputReports.Values)
+        {
+            if (report.KeepAlive is not null && HasManualInReport(report))
+            {
+                _keepAliveReport = report;
+                return;
+            }
         }
     }
 
@@ -415,7 +493,7 @@ public sealed class Bridge : IFeatureReports, IOutputReports
 
         lock (_outputGate)
         {
-            var keepAliveReport = _sourceOutputReports.Values.FirstOrDefault(r => r.KeepAlive is not null && HasManualInReport(r));
+            var keepAliveReport = _keepAliveReport;
             var keepAliveDue = keepAliveReport is not null && _manualOutputValues.Count > 0 && !double.IsNaN(_lastKeepAliveMs) &&
                                nowMs - _lastKeepAliveMs >= keepAliveReport.KeepAlive!.PeriodMs;
 

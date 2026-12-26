@@ -265,6 +265,7 @@ internal sealed class MainWindow : Window
     private bool _balloonShown;
     private string? _lastError;
     private volatile bool _showTrace;
+    private volatile bool _showStats = true;
     private bool _pendingProfileReload;
     private bool _suppressStartupCheck;
     private readonly bool _autoStart;
@@ -327,6 +328,8 @@ internal sealed class MainWindow : Window
         _traceWriter = new SessionTraceWriter(() => _showTrace, line => Log(line));
         _traceCheck.Checked += (_, _) => _showTrace = true;
         _traceCheck.Unchecked += (_, _) => _showTrace = false;
+        _statsCheck.Checked += (_, _) => _showStats = true;
+        _statsCheck.Unchecked += (_, _) => _showStats = false;
         _fileLogCheck.Checked += (_, _) =>
         {
             AppLog.SetEnabled(true);
@@ -1825,12 +1828,13 @@ internal sealed class MainWindow : Window
 
     private void OnStatsWindow(string line)
     {
-        if (!Dispatcher.HasShutdownStarted)
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (_statsCheck.IsChecked == true)
-                    AppendLog(line);
-            }));
+        if (!_showStats || Dispatcher.HasShutdownStarted)
+            return;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_showStats)
+                AppendLog(line);
+        }));
     }
 
     private void Log(string message)

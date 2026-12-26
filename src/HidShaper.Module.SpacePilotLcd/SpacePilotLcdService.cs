@@ -113,9 +113,10 @@ internal sealed class SpacePilotLcdService : IDisposable
         _nextRender = DateTime.MinValue;
         if (_active)
         {
-            _timer.Start();
             if (_module is not null)
                 RenderInternal(DateTime.Now, invalidate: true);
+            else
+                ScheduleTimer(TimeSpan.FromMilliseconds(1));
         }
         else
         {
@@ -137,7 +138,12 @@ internal sealed class SpacePilotLcdService : IDisposable
             _pendingInvalidate = true;
     }
 
-    public void RequestRender() => _nextRender = DateTime.MinValue;
+    public void RequestRender()
+    {
+        _nextRender = DateTime.MinValue;
+        if (_active && _lcd is not null && _module is not null)
+            ScheduleTimer(TimeSpan.FromMilliseconds(1));
+    }
 
     public void RenderNow()
     {
@@ -160,10 +166,19 @@ internal sealed class SpacePilotLcdService : IDisposable
     private void OnTick()
     {
         if (!_active || _lcd is null || _module is null)
+        {
+            _timer.Stop();
             return;
-        if (DateTime.Now < _nextRender)
+        }
+
+        var now = DateTime.Now;
+        if (now < _nextRender)
+        {
+            ScheduleTimer(_nextRender - now);
             return;
-        RenderInternal(DateTime.Now, invalidate: false);
+        }
+
+        RenderInternal(now, invalidate: false);
     }
 
     private void RenderInternal(DateTime now, bool invalidate)
@@ -176,7 +191,23 @@ internal sealed class SpacePilotLcdService : IDisposable
         FrameRendered?.Invoke(CurrentFrame);
 
         _nextRender = DateTime.Now.AddMilliseconds(Math.Max(100, module.IntervalMs));
+        ScheduleTimer(_nextRender - DateTime.Now);
         QueueFrame(now, invalidate);
+    }
+
+    /// <summary>
+    /// Arms the dispatcher timer for a single wake-up at <paramref name="delay"/> instead of
+    /// polling every 100 ms, so a hidden window clocks only when the next frame is due.
+    /// </summary>
+    private void ScheduleTimer(TimeSpan delay)
+    {
+        if (_disposed || !_active || _lcd is null || _module is null)
+            return;
+        if (delay < TimeSpan.FromMilliseconds(1))
+            delay = TimeSpan.FromMilliseconds(1);
+        _timer.Stop();
+        _timer.Interval = delay;
+        _timer.Start();
     }
 
     private void QueueFrame(DateTime now, bool invalidate)

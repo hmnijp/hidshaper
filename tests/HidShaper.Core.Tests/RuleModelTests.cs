@@ -221,6 +221,58 @@ public class RuleModelTests
         Assert.Equal(0x2C, LastReport(output, 2)![3]);
     }
 
+    [Fact]
+    public void NextDue_Follows_LongPress_Pulse_And_Repeat_Timers()
+    {
+        var output = new BridgeOutput();
+        var longPress = CreateBridge("pad-nextdue-long", "test-pad", "mouse-keyboard", "remap", """
+            "variables": {},
+            "buttons": { "btn1": { "to": "space", "longPress": { "to": "esc", "ms": 100 } } }
+            """);
+        longPress.Tick(0, output);
+        Assert.True(double.IsPositiveInfinity(longPress.NextDueMs(0)));
+
+        longPress.SourceReport(PadReport(buttons: 0x01), 0, output);
+        longPress.Tick(0, output);
+        Assert.Equal(100, longPress.NextDueMs(0));
+
+        longPress.Tick(100, output);
+        Assert.True(double.IsPositiveInfinity(longPress.NextDueMs(100)));
+
+        longPress.SourceReport(PadReport(buttons: 0), 160, output);
+        longPress.Tick(160, output);
+        Assert.True(double.IsPositiveInfinity(longPress.NextDueMs(160)));
+
+        var pulse = CreateBridge("pad-nextdue-pulse", "test-pad", "mouse-keyboard", "remap", """
+            "variables": {},
+            "buttons": { "btn1": { "mode": "pulse", "holdMs": 50, "to": "space" } }
+            """);
+        pulse.Tick(0, output);
+        pulse.SourceReport(PadReport(buttons: 0x01), 10, output);
+        pulse.Tick(10, output);
+        Assert.Equal(60, pulse.NextDueMs(10));
+        pulse.Tick(70, output);
+        Assert.True(double.IsPositiveInfinity(pulse.NextDueMs(70)));
+
+        var repeat = CreateBridge("pad-nextdue-repeat", "test-pad", "mouse-keyboard", "remap", """
+            "variables": {},
+            "buttons": { "btn1": { "mode": "repeat", "holdMs": 20, "intervalMs": 50, "initialDelayMs": 100, "to": "space" } }
+            """);
+        repeat.Tick(0, output);
+        repeat.SourceReport(PadReport(buttons: 0x01), 10, output);
+        repeat.Tick(10, output);
+        Assert.Equal(30, repeat.NextDueMs(10));
+        repeat.Tick(30, output);
+        Assert.Equal(110, repeat.NextDueMs(30));
+        repeat.Tick(110, output);
+        Assert.Equal(130, repeat.NextDueMs(110));
+        repeat.Tick(130, output);
+        Assert.Equal(160, repeat.NextDueMs(130));
+        repeat.SourceReport(PadReport(buttons: 0), 170, output);
+        repeat.Tick(170, output);
+        Assert.True(double.IsPositiveInfinity(repeat.NextDueMs(170)));
+    }
+
     private static byte[] SmproReport(BridgeOutput output) => LastReport(output, 1)!;
 
     private static short ShortAt(byte[] report, int offset) =>

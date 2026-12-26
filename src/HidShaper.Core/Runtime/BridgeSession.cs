@@ -9,9 +9,9 @@ namespace HidShaper.Core.Runtime;
 
 /// <summary>
 /// One running pipeline: source device -> bridge -> virtual device -> USB/IP
-/// server. The reader thread blocks on the source, the loop thread drains the
-/// queue, feeds the bridge and runs its timers every millisecond. Both threads
-/// are background threads; <see cref="Start"/> returns immediately.
+/// server. The reader thread blocks on the source, the loop thread wakes on a report,
+/// a bridge wake-up or the nearest bridge deadline (timers, keep-alive, statistics).
+/// Both threads are background threads; <see cref="Start"/> returns immediately.
 /// </summary>
 public sealed class BridgeSession : IRunSession
 {
@@ -26,8 +26,13 @@ public sealed class BridgeSession : IRunSession
     private readonly UsbIpServer _server;
     private readonly TimerResolution _timer;
     private readonly Action<string, byte[]>? _sourceTrace;
-    private readonly BlockingCollection<SourceReport> _queue = new(1024);
+    private readonly ConcurrentQueue<SourceReport> _queue = new();
+    private readonly List<SourceReport> _batch = new(8);
+    private readonly AutoResetEvent _wake = new(false);
     private readonly ManualResetEventSlim _stop = new(false);
+    private volatile bool _completed;
+    private const int QueueCapacity = 1024;
+    private const double StatsWindowMs = 2000;
     private readonly object _sourceWriteGate = new();
     private readonly List<Thread> _readers = [];
     private Thread? _loop;
@@ -109,6 +114,7 @@ public sealed class BridgeSession : IRunSession
             .ToArray();
         Device = new VirtualDevice(Descriptors, _slot, trace, message => Log?.Invoke(message), outputReportIds);
         _server = new UsbIpServer(Device, host, port, busId);
+        _bridge.Wake += OnBridgeWake;
     }
 
     private static Bridge CreateBridge(ResolvedProfile profile, int intervalOverrideMs)
@@ -133,13 +139,29 @@ public sealed class BridgeSession : IRunSession
                 $"cannot swap profile '{_bridge.Profile.Id}' with '{profile.Id}' in a running session");
         var next = CreateBridge(profile, _intervalOverrideMs);
         next.Log += message => Log?.Invoke(message);
+        next.Wake += OnBridgeWake;
         if (_started)
             next.Attach();
         next.CopyManualState(_bridge);
         var previous = _bridge;
         _slot.Set(next);
         _bridge = next;
+        previous.Wake -= OnBridgeWake;
         previous.Detach();
+        SignalWake();
+    }
+
+    private void OnBridgeWake() => SignalWake();
+
+    private void SignalWake()
+    {
+        try
+        {
+            _wake.Set();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
     }
 
     private ISourceDevice PrimarySource => _sources[0].Device;
@@ -207,6 +229,7 @@ public sealed class BridgeSession : IRunSession
         _started = true;
         _startedAtMs = MonotonicTime.NowMs;
         _endedReaders = 0;
+        _completed = false;
 
         _readers.Clear();
         foreach (var binding in _sources)
@@ -232,6 +255,7 @@ public sealed class BridgeSession : IRunSession
     public void Stop()
     {
         _stop.Set();
+        SignalWake();
         foreach (var binding in _sources)
         {
             try
@@ -255,10 +279,11 @@ public sealed class BridgeSession : IRunSession
             return;
         _disposed = true;
         Stop();
+        _bridge.Wake -= OnBridgeWake;
         _server.Dispose();
         _timer.Dispose();
-        _queue.Dispose();
         _stop.Dispose();
+        _wake.Dispose();
     }
 
     private void ReaderLoop(SourceBinding binding)
@@ -294,7 +319,11 @@ public sealed class BridgeSession : IRunSession
             if (result == SourceReadResult.End)
             {
                 if (Interlocked.Increment(ref _endedReaders) == _sources.Count)
-                    _queue.CompleteAdding();
+                {
+                    _completed = true;
+                    SignalWake();
+                }
+
                 return;
             }
 
@@ -317,8 +346,15 @@ public sealed class BridgeSession : IRunSession
 
             while (!_stop.IsSet)
             {
-                if (_queue.TryAdd(item, 100))
+                if (_queue.Count < QueueCapacity)
+                {
+                    _queue.Enqueue(item);
+                    SignalWake();
                     break;
+                }
+
+                if (_stop.Wait(10))
+                    return;
             }
         }
     }
@@ -329,26 +365,23 @@ public sealed class BridgeSession : IRunSession
         var lastSourceTimestamp = new double?[3];
         var lastStatsAt = MonotonicTime.NowMs;
         var lastUnlinks = 0L;
+        var waitHandles = new WaitHandle[] { _wake, _stop.WaitHandle };
 
         try
         {
             while (!_stop.IsSet)
             {
-                var batch = new List<SourceReport>(8);
-                if (_queue.TryTake(out var first, 1))
-                {
-                    batch.Add(first);
-                    while (_queue.TryTake(out var more))
-                        batch.Add(more);
-                }
-                else if (_queue.IsCompleted)
-                {
-                    break;
-                }
-
                 var now = MonotonicTime.NowMs;
                 var bridge = _bridge;
-                foreach (var item in batch)
+
+                _batch.Clear();
+                while (_queue.TryDequeue(out var queued))
+                    _batch.Add(queued);
+
+                if (_batch.Count == 0 && _completed)
+                    break;
+
+                foreach (var item in _batch)
                 {
                     var cls = ReportClass(item.Data);
                     if (cls > 0)
@@ -360,29 +393,42 @@ public sealed class BridgeSession : IRunSession
                         Device.PushInput(report, item.TimestampMs);
                 }
 
-                output.Clear();
-                bridge.Tick(now, output);
-                foreach (var report in output.Reports)
+                var due = bridge.NextDueMs(now);
+                var statsDue = lastStatsAt + StatsWindowMs;
+                if (_batch.Count > 0 || due <= now || statsDue <= now)
                 {
-                    var cls = ReportClass(report);
-                    Device.PushInput(report, cls > 0 ? lastSourceTimestamp[cls] : null);
+                    output.Clear();
+                    bridge.Tick(now, output);
+                    foreach (var report in output.Reports)
+                    {
+                        var cls = ReportClass(report);
+                        Device.PushInput(report, cls > 0 ? lastSourceTimestamp[cls] : null);
+                    }
+
+                    foreach (var outputReport in output.SourceOutputReports)
+                        WriteSourceLed(outputReport);
+                    foreach (var featureReport in output.SourceFeatureReports)
+                        WriteSourceFeature(featureReport);
+
+                    if (now - lastStatsAt >= StatsWindowMs)
+                    {
+                        var window = (now - lastStatsAt) / 1000.0;
+                        lastStatsAt = now;
+                        var unlinks = Device.UnlinkCount;
+                        StatsWindow?.Invoke(
+                            $"{Device.Stats.FormatAndReset(window)} | pending={Device.PendingCount} " +
+                            $"waiters={Device.WaiterCount} unlink={unlinks - lastUnlinks}");
+                        lastUnlinks = unlinks;
+                    }
+
+                    continue;
                 }
 
-                foreach (var outputReport in output.SourceOutputReports)
-                    WriteSourceLed(outputReport);
-                foreach (var featureReport in output.SourceFeatureReports)
-                    WriteSourceFeature(featureReport);
-
-                if (now - lastStatsAt < 2000)
+                var waitMs = WaitTimeout(now, bridge.NextDueMs(now), statsDue);
+                if (waitMs == 0)
                     continue;
 
-                var window = (now - lastStatsAt) / 1000.0;
-                lastStatsAt = now;
-                var unlinks = Device.UnlinkCount;
-                StatsWindow?.Invoke(
-                    $"{Device.Stats.FormatAndReset(window)} | pending={Device.PendingCount} " +
-                    $"waiters={Device.WaiterCount} unlink={unlinks - lastUnlinks}");
-                lastUnlinks = unlinks;
+                WaitHandle.WaitAny(waitHandles, waitMs);
             }
         }
         finally
@@ -390,6 +436,20 @@ public sealed class BridgeSession : IRunSession
             DurationSeconds = (MonotonicTime.NowMs - _startedAtMs) / 1000.0;
             _finished = true;
         }
+    }
+
+    private static int WaitTimeout(double nowMs, double dueMs, double statsDueMs)
+    {
+        var next = Math.Min(dueMs, statsDueMs);
+        if (double.IsInfinity(next))
+            return Timeout.Infinite;
+
+        var delta = next - nowMs;
+        if (delta <= 0)
+            return 0;
+        if (delta >= int.MaxValue)
+            return int.MaxValue;
+        return (int)Math.Ceiling(delta);
     }
 
     private void WriteSourceFeature(byte[] report)

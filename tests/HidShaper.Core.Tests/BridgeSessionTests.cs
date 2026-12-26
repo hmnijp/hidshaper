@@ -289,6 +289,18 @@ public class BridgeSessionTests
     }
 
     [Fact]
+    public void Source_End_Finishes_The_Loop_Without_Stop()
+    {
+        var profile = ProfileResolver.Resolve(TestProfiles.All, "spacepilot-to-spacemouse-pro-wireless");
+        var source = new QueueSource();
+        using var session = new BridgeSession(profile, source, "127.0.0.1", 0, intervalMs: 0);
+        session.Start();
+        source.Dispose();
+        Assert.True(WaitUntil(() => session.Finished));
+        Assert.True(session.DurationSeconds > 0);
+    }
+
+    [Fact]
     public void UpdateProfile_Hot_Swaps_The_Bridge_And_Keeps_The_Session_Running()
     {
         var profile = ProfileResolver.Resolve(TestProfiles.All, "spacepilot-to-spacemouse-enterprise");
