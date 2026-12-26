@@ -25,14 +25,15 @@ internal static class DepsCommand
             s.Name,
             s.Summary,
             DependencyChecker.Format(s.MinimumVersion),
-            s.TestedVersion is { } tested ? DependencyChecker.Format(tested) : "-",
             s.WingetId,
         ]).ToList();
-        Table.Print(Console.Out, ["NAME", "STATUS", "MIN", "TESTED", "WINGET"], rows);
+        Table.Print(Console.Out, ["NAME", "STATUS", "MIN", "WINGET"], rows);
         Console.WriteLine();
         foreach (var status in statuses)
         {
             Console.WriteLine($"{status.Name}: {status.InstallCommand}");
+            Console.WriteLine($"  homepage: {status.HomepageUrl}");
+            Console.WriteLine($"  download: {status.DownloadUrl}");
             Console.WriteLine($"  releases: {status.ReleaseUrl}");
         }
 
