@@ -138,4 +138,24 @@ public class ReleaseTests
         Assert.False(hidhide.Installed);
         Assert.True(hidhide.NeedsAttention);
     }
+
+    [Fact]
+    public void Dependency_Links_Use_Project_Homepages_And_Direct_Installers()
+    {
+        var usbip = DependencyChecker.CheckUsbIp(null, null, installed: false);
+        Assert.Equal("https://github.com/vadimgrn/usbip-win2", usbip.HomepageUrl);
+        Assert.Equal(
+            "https://github.com/vadimgrn/usbip-win2/releases/download/v.0.9.8.1/USBip-0.9.8.1-x64.exe",
+            usbip.DownloadUrl);
+        Assert.DoesNotContain("--silent", usbip.InstallCommand);
+        Assert.DoesNotContain("--disable-interactivity", usbip.InstallCommand);
+
+        var hidhide = DependencyChecker.CheckHidHide(null, null, installed: false);
+        Assert.Equal("https://github.com/nefarius/HidHide", hidhide.HomepageUrl);
+        Assert.Equal(
+            "https://github.com/nefarius/HidHide/releases/download/v1.5.230.0/HidHide_1.5.230_x64.exe",
+            hidhide.DownloadUrl);
+        Assert.DoesNotContain("--silent", hidhide.InstallCommand);
+        Assert.DoesNotContain("--disable-interactivity", hidhide.InstallCommand);
+    }
 }

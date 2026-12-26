@@ -36,11 +36,12 @@ All commands are in the [manual](docs/manual.md#cli).
 
 - Windows 10/11 x64
 - [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [usbip-win2](https://github.com/vadimgrn/usbip-win2) (> 0.9.8.1) - `usbip.exe`; needed for USB/IP bridging (without it, profiles, scan, dump and replay still work)
+- [usbip-win2](https://github.com/vadimgrn/usbip-win2) (>= 0.9.8.0) - `usbip.exe`; needed for USB/IP bridging (without it, profiles, scan, dump and replay still work)
 
 Optional tools:
-- [HidHide](https://github.com/nefarius/HidHide) (> 1.5.230) - hide HIDClass devices from other applications while `hidshaper` reads them
+- [HidHide](https://github.com/nefarius/HidHide) (>= 1.4.186) - hide HIDClass devices from other applications while `hidshaper` reads them
 - [Interception](https://github.com/oblitum/Interception) - keyboard/mouse capture with optional suppression of the original input
+
 
 ## License
 

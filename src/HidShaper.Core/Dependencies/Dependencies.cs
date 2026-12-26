@@ -18,10 +18,12 @@ public sealed record DependencyStatus(
     DependencyKind Kind,
     string Id,
     string Name,
+    string Description,
     Version MinimumVersion,
-    Version? TestedVersion,
     string WingetId,
+    string HomepageUrl,
     string ReleaseUrl,
+    string DownloadUrl,
     string InstallCommand,
     bool Installed,
     Version? InstalledVersion,
@@ -38,17 +40,25 @@ public static partial class DependencyChecker
 {
     public const string UsbIpWingetId = "vadimgrn.usbip-win2";
     public const string HidHideWingetId = "Nefarius.HidHide";
+    public const string DotNet8WingetId = "Microsoft.DotNet.DesktopRuntime.8";
+    public const string UsbIpHomepageUrl = "https://github.com/vadimgrn/usbip-win2";
+    public const string HidHideHomepageUrl = "https://github.com/nefarius/HidHide";
+    public const string DotNet8HomepageUrl = "https://dotnet.microsoft.com/download/dotnet/8.0";
     public const string UsbIpReleaseUrl = "https://github.com/vadimgrn/usbip-win2/releases";
     public const string HidHideReleaseUrl = "https://github.com/nefarius/HidHide/releases";
+    public const string UsbIpDownloadUrl =
+        "https://github.com/vadimgrn/usbip-win2/releases/download/v.0.9.8.1/USBip-0.9.8.1-x64.exe";
+    public const string HidHideDownloadUrl =
+        "https://github.com/nefarius/HidHide/releases/download/v1.5.230.0/HidHide_1.5.230_x64.exe";
+    public const string DotNet8DownloadUrl =
+        "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe";
 
-    /// <summary>First usbip-win2 release with --receive-mode=low-latency; 0.9.8.1 is tested.</summary>
+    /// <summary>First usbip-win2 release with --receive-mode=low-latency.</summary>
     public static readonly Version UsbIpMinimumVersion = new(0, 9, 8, 0);
-    public static readonly Version UsbIpTestedVersion = new(0, 9, 8, 1);
     public static readonly Version UsbIpRecommendedVersion = new(0, 9, 8, 1);
 
-    /// <summary>HidHide 1.4.186 is the first 1.4 line release with the current watchdog/CLI layout; 1.5.230 is tested.</summary>
+    /// <summary>HidHide 1.4.186 is the first 1.4 line release with the current watchdog/CLI layout.</summary>
     public static readonly Version HidHideMinimumVersion = new(1, 4, 186, 0);
-    public static readonly Version HidHideTestedVersion = new(1, 5, 230, 0);
 
     public static string WingetCommand(string wingetId) =>
         $"winget install --id {wingetId} -e --accept-package-agreements --accept-source-agreements";
@@ -64,8 +74,9 @@ public static partial class DependencyChecker
         }
 
         return Evaluate(
-            DependencyKind.UsbIpWin2, "usbip-win2", "usbip-win2", UsbIpMinimumVersion, UsbIpTestedVersion,
-            UsbIpWingetId, UsbIpReleaseUrl, path, version, installed);
+            DependencyKind.UsbIpWin2, "usbip-win2", "usbip-win2", "USB/IP for Windows",
+            UsbIpMinimumVersion, UsbIpWingetId, UsbIpHomepageUrl, UsbIpReleaseUrl,
+            UsbIpDownloadUrl, path, version, installed);
     }
 
     public static DependencyStatus CheckHidHide(string? path = null, Version? version = null, bool? installed = null)
@@ -82,18 +93,21 @@ public static partial class DependencyChecker
         }
 
         return Evaluate(
-            DependencyKind.HidHide, "hidhide", "HidHide", HidHideMinimumVersion, HidHideTestedVersion,
-            HidHideWingetId, HidHideReleaseUrl, path, version, installed);
+            DependencyKind.HidHide, "hidhide", "HidHide", "Hides HID devices from other applications",
+            HidHideMinimumVersion, HidHideWingetId, HidHideHomepageUrl,
+            HidHideReleaseUrl, HidHideDownloadUrl, path, version, installed);
     }
 
     public static DependencyStatus Evaluate(
         DependencyKind kind,
         string id,
         string name,
+        string description,
         Version minimumVersion,
-        Version? testedVersion,
         string wingetId,
+        string homepageUrl,
         string releaseUrl,
+        string downloadUrl,
         string? path,
         Version? installedVersion,
         bool? installed = null)
@@ -117,8 +131,8 @@ public static partial class DependencyChecker
         }
 
         return new DependencyStatus(
-            kind, id, name, minimum, testedVersion, wingetId, releaseUrl,
-            WingetCommand(wingetId), isInstalled, normalized, supported, outdated, path, summary);
+            kind, id, name, description, minimum, wingetId, homepageUrl, releaseUrl,
+            downloadUrl, WingetCommand(wingetId), isInstalled, normalized, supported, outdated, path, summary);
     }
 
     public static Version? GetUsbIpVersion(string? path)

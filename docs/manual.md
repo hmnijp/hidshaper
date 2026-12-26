@@ -23,39 +23,43 @@ Usually you only need to choose a ready-made profile, select your source device 
 
 Required:
 
-- Windows 10/11 x64.
+- Windows 10/11 x64
 - [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) - needed to run the framework-dependent `hidshaper.exe`.
-- [usbip-win2](https://github.com/vadimgrn/usbip-win2) - `usbip.exe`, winget `vadimgrn.usbip-win2`, minimum **0.9.8.0**, tested **0.9.8.1**. Needed for USB/IP bridging and attach. Without it, profiles, scanning, `dump` and `replay` still work.
-- Administrator rights.
+- [usbip-win2](https://github.com/vadimgrn/usbip-win2) (>= 0.9.8.0) - `usbip.exe`; needed for USB/IP bridging (without it, profiles, scan, dump and replay still work)
 
 Optional tools, needed only for matching profiles:
 
-- [HidHide](https://github.com/nefarius/HidHide) - winget `Nefarius.HidHide`, minimum **1.4.186**, tested **1.5.230**. Needed only for `source.transport: "hidhide"`: hides a HIDClass device from other apps while HidShaper reads it.
+- [HidHide](https://github.com/nefarius/HidHide) (>= 1.4.186) - needed only for `source.transport: "hidhide"`: hides a HIDClass device from other apps while HidShaper reads it.
 - [Interception](https://github.com/oblitum/Interception) - needed only for `source.transport: "interception"`: keyboard/mouse capture with optional blocking of the original input.
+
+Install dependencies with `winget`:
+
+```powershell
+winget install --id Microsoft.DotNet.DesktopRuntime.8 -e --accept-package-agreements --accept-source-agreements
+winget install --id vadimgrn.usbip-win2 -e --accept-package-agreements --accept-source-agreements
+winget install --id Nefarius.HidHide -e --accept-package-agreements --accept-source-agreements
+```
 
 Dependencies are checked automatically:
 
-- the GUI checks `usbip-win2` and `HidHide` on startup and before Start and shows one common dialog with versions, minimum versions, links, checkboxes and **Install selected**; the same dialog is available via **Dependencies** on the Control tab;
-- the installer checks and optionally installs .NET 8 Desktop Runtime, `usbip-win2` and `HidHide`;
-- CLI: `hidshaper deps` lists statuses/versions and install hints; `run` and `measure` print warnings when a dependency is missing or outdated.
-
-Installation goes through `winget` by default; if winget is unavailable or fails, HidShaper downloads the official x64 installer from GitHub releases and runs it, or offers the download page as a fallback.
+- the GUI checks `usbip-win2` and `HidHide` on startup and before Start, and shows the Dependencies dialog with a green/red status, minimum versions, project links and direct download links; the same dialog is available via **Dependencies** on the Control tab;
+- missing or outdated tools can be installed with `winget` using the **Install via winget** / **Update via winget** button next to the download link: `winget` runs in a visible console window; without `winget`, use the direct download links;
+- the installer's first page lists `.NET 8 Desktop Runtime`, `usbip-win2` and optional `HidHide` with project links, direct installer links, copyable `winget CLI setup` commands and `Installed` / `Not detected` statuses; **Recheck statuses** refreshes them;
+- CLI: `hidshaper deps` lists statuses/versions, homepage, download and release links, and install hints; `run` and `measure` print warnings when a dependency is missing or outdated.
 
 Details:
 
-- `usbip.exe` is searched at `%ProgramFiles%\USBip\usbip.exe`, `%ProgramFiles%\usbip-win2\usbip.exe`, then `PATH`. Older versions than 0.9.8.1 are not verified: `--once`, `--receive-mode=low-latency`, `attach --stop-all`, `port` and `detach` are used.
-- HidHide only filters HIDClass PnP devices (gamepads, joysticks, vendor collections). It does **not** hide system keyboards/mice (`Keyboard`/`Mouse` classes) - use `source.transport: "rawinput"` for them. After enabling hiding/starting the server, physically reconnect the device; an app that already opened the device keeps getting input until reconnect.
-- Interception needs the driver installed, x64 `interception.dll` next to `hidshaper.exe`, in `PATH`, or in `%ProgramFiles%\Interception\`, and an elevated process.
-- .NET 8 Desktop Runtime is required to run the framework-dependent `hidshaper.exe`; if it is missing, the standard .NET host message with the download link is shown (the installer checks and installs it).
+- HidHide does not hide system keyboards/mice; use `source.transport: "rawinput"` for them. After enabling hiding, reconnect the device.
+- Interception requires its driver, x64 `interception.dll`, and administrator rights.
 
 ## Quick start
 
 1. Download a release from [github.com/hmnijp/hidshaper/releases](https://github.com/hmnijp/hidshaper/releases) and run the installer or unpack the portable zip.
 2. Start `hidshaper.exe`, choose a ready-made profile under **Target profile** and select your device under **Source device**.
 3. Leave **Auto attach** on and press **Start**. The target device is exposed as a virtual USB device over USB/IP.
-4. If a dependency is missing, the Dependencies dialog offers to install it.
+4. If a dependency is missing, the Dependencies dialog offers to install it via `winget` or shows a direct download link.
 
-The setup executable checks and installs .NET 8 Desktop Runtime, `usbip-win2` and optional HidHide; the portable zip contains only `hidshaper.exe` and `mappings/`. Profiles and devices are read from `mappings` next to `hidshaper.exe` and from `%LOCALAPPDATA%\HidShaper\mappings`; see [settings.md](settings.md#storage-and-files).
+The setup executable installs only HidShaper; its first page lists dependency links and copyable `winget` commands. The portable zip contains only `hidshaper.exe` and `mappings/`. Profiles and devices are read from `mappings` next to `hidshaper.exe` and from `%LOCALAPPDATA%\HidShaper\mappings`; see [settings.md](settings.md#storage-and-files).
 
 ## Profiles
 
@@ -76,7 +80,7 @@ On the Control tab, the card under the tabs has the **Configs** button on the le
 - **Start with Windows**: per-user Scheduled Task `HidShaper-<SID>` (logon, highest privileges, no UAC prompt) runs `hidshaper.exe --autostart`. At logon HidShaper starts in the background (window hidden, only the tray icon is shown), automatically starts the server with the last selected source device and profile, and attaches when **Auto attach** is enabled. Moving the exe requires re-toggling (to recreate the task with the new path).
 - **Minimize to tray** (off by default): when checked, closing hides the window to the tray; otherwise closing exits the app. Tray menu: Show window, Start/Stop, Exit; double-click restores the window.
 - **Source device**: HID collections matching a device `source` block; **Refresh** re-enumerates. **Input only** filters to input collections. **Generate passthrough** reads the selected device's HID descriptor and writes `mappings\devices\<id>.json` + `<id>-passthrough.json` into the write root, then selects it (for system keyboard/mouse collections a note recommends the `rawinput` generic profiles). For multi-source profiles extra role selectors appear (one per source role).
-- **Dependencies**: opens the common dependency dialog for `usbip-win2` and `HidHide` (same dialog is offered on startup/before Start if something is missing or outdated).
+- **Dependencies**: opens the common dependency dialog for `usbip-win2` and `HidHide` (same dialog is offered on startup/before Start if something is missing or outdated). Each row shows a green/red status, a clickable dependency name linking to its project homepage, a direct download link and, next to it, an **Install via winget** / **Update via winget** button that runs `winget` in a visible console window; without `winget` the button is disabled and direct download links are available.
 - **Target profile**: all profiles; incompatible ones are greyed out. **Reload** re-reads JSON from disk (profile folders are also watched and auto-reloaded).
 - **Bind**, **Port**, **Start/Stop** and **Auto attach** are on one row. **Bind** defaults to `127.0.0.1` (the list includes `0.0.0.0` and local IPv4), **Port** defaults to `3241`. **Auto attach** (on by default) runs `usbip.exe` after listening and detaches only this server's ports on stop.
 - **Log**: **Status** (latency stats, on), **Trace** (sent-report trace lines, off), **Write Log** (`status.log`; errors/warnings and unhandled errors are always logged with recent history), **Write Trace** (`trace.log`, new per Start; lines `HH:mm:ss.fff SRC[role] <hex>` and `TGT <hex>`), and **Copy log** are right-aligned on the **Log** header row.
@@ -154,7 +158,7 @@ Measures end-to-end latency: attaches the virtual device, reads it through the H
 
 ### `deps`
 
-`hidshaper deps` prints `usbip-win2` and `HidHide` status/version, minimum and tested versions, winget package id, install command and release URL. Exit code is 0 even if a dependency is missing (use the status table).
+`hidshaper deps` prints `usbip-win2` and `HidHide` status/version, minimum versions, winget package id, install command, homepage, direct download and release URLs. Exit code is 0 even if a dependency is missing (use the status table).
 
 ## Sources (input transports)
 
@@ -205,8 +209,9 @@ The USB/IP client lets HidShaper read a HID device exported by another PC or ano
 
 - **Access denied for a HID device**: system keyboards/mice must use `rawinput`; other devices may be held exclusively by another app (close it) or hidden by HidHide (allow-list `hidshaper.exe`, reconnect).
 - **Port busy**: 3240 may be occupied by another USB/IP service; try another port (default 3241, `--port 3242`).
-- **usbip.exe not found / outdated**: install or update usbip-win2 via the GUI Dependencies dialog (winget or official download), the installer checkbox or `hidshaper deps` hints; without it, profiles, scanning, `dump` and `replay` still work.
-- **HidHide missing/outdated**: use the same Dependencies dialog/installer or `hidshaper deps`; HidHide is optional and only needed for `hidhide` transport profiles.
+- **usbip.exe not found / outdated**: install or update usbip-win2 via the GUI Dependencies dialog (`winget`) or its direct download link; without it, profiles, scanning, `dump` and `replay` still work.
+- **HidHide missing/outdated**: use the same Dependencies dialog (`winget` or direct download link) or `hidshaper deps`; HidHide is optional and only needed for `hidhide` transport profiles.
+- **winget not found**: install App Installer from Microsoft Store or use the direct download links shown in the Dependencies dialog and on the installer first page.
 - **.NET 8 missing (portable)**: install .NET 8 Desktop Runtime from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/8.0) or use the setup executable, which checks/installs it.
 - **Run as administrator**: elevation is required by the manifest; use an elevated PowerShell for attach/measure/HidHide/Interception.
 - **No hardware**: capture with `dump --out dump.jsonl` and test with `run <profile> --replay dump.jsonl`; use `replay` to inspect a dump; use monitor profile `any-hid-monitor` to trace arbitrary HID devices.
